@@ -63,6 +63,8 @@ class SofSource : public EventSource {
     // VIRTUAL_CHANNEL_E
 
     V4L2Subdevice* mIsysReceiverSubDev;
+    // Own fd on the capture node; events are per file handle.
+    V4L2VideoNode* mCaptureNode;
     bool mExitPending;
     bool mSofDisabled;
 
