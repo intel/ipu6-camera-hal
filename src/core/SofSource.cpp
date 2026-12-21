@@ -39,6 +39,7 @@ SofSource::SofSource(int cameraId)
           mFrameSyncId(-1),
           // VIRTUAL_CHANNEL_E
           mIsysReceiverSubDev(nullptr),
+          mCaptureNode(nullptr),
           mExitPending(false) {
     LOG1("%s: SofSource is constructed", __func__);
 
@@ -91,14 +92,28 @@ int SofSource::deinit() {
 }
 
 int SofSource::initDev() {
+    deinitDev();
+
+    std::string captureNodeName;
+    if (PlatformData::getDevNameByType(mCameraId, VIDEO_GENERIC, captureNodeName) == OK &&
+        !captureNodeName.empty()) {
+        mCaptureNode = new V4L2VideoNode(captureNodeName);
+        if (mCaptureNode->Open(O_RDWR | O_NONBLOCK) == OK &&
+            mCaptureNode->SubscribeEvent(V4L2_EVENT_FRAME_SYNC, 0) == OK) {
+            LOG1("%s: Using SOF event on %s", __func__, captureNodeName.c_str());
+            return OK;
+        }
+        // Kernels without per-node SOF: fall back to the receiver VC event.
+        delete mCaptureNode;
+        mCaptureNode = nullptr;
+    }
+
     // Create and open receiver subdevice.
     std::string subDeviceNodeName;
 
     if (PlatformData::getDevNameByType(mCameraId, VIDEO_ISYS_RECEIVER, subDeviceNodeName) == OK) {
         LOG1("%s: found ISYS receiver subdevice %s", __func__, subDeviceNodeName.c_str());
     }
-
-    deinitDev();
 
     mIsysReceiverSubDev = V4l2DeviceFactory::getSubDev(mCameraId, subDeviceNodeName);
 
@@ -133,6 +148,13 @@ int SofSource::initDev() {
 }
 
 int SofSource::deinitDev() {
+    if (mCaptureNode != nullptr) {
+        (void)mCaptureNode->UnsubscribeEvent(V4L2_EVENT_FRAME_SYNC, 0);
+        delete mCaptureNode;
+        mCaptureNode = nullptr;
+        return OK;
+    }
+
     if (mIsysReceiverSubDev == nullptr) return OK;
 
     int status = 0;
@@ -207,8 +229,12 @@ int SofSource::poll() {
     const int pollTimeout = 1000;
 
     std::vector<V4L2Device*> pollDevs;
-    pollDevs.push_back(mIsysReceiverSubDev);
+    V4L2Device* sofDev = mCaptureNode != nullptr ? static_cast<V4L2Device*>(mCaptureNode)
+                                                 : mIsysReceiverSubDev;
+    pollDevs.push_back(sofDev);
     V4L2DevicePoller poller{pollDevs, mFlushFd[0]};
+    // A capture node also signals POLLIN for buffers, which belong to the capture fd.
+    const int pollEvents = mCaptureNode != nullptr ? POLLPRI : (POLLPRI | POLLIN | POLLOUT | POLLERR);
 
     std::vector<V4L2Device*> readyDevices;
 
@@ -220,7 +246,7 @@ int SofSource::poll() {
             return -1;
         }
 
-        ret = poller.Poll(pollTimeout, POLLPRI | POLLIN | POLLOUT | POLLERR, &readyDevices);
+        ret = poller.Poll(pollTimeout, pollEvents, &readyDevices);
     }
 
     if (mExitPending) {
@@ -239,7 +265,9 @@ int SofSource::poll() {
 
     struct v4l2_event event;
     CLEAR(event);
-    mIsysReceiverSubDev->DequeueEvent(&event);
+    if (sofDev->DequeueEvent(&event) != OK) {
+        return 0;
+    }
 
     EventDataSync syncData;
     syncData.sequence = event.u.frame_sync.frame_sequence;

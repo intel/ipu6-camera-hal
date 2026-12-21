@@ -50,6 +50,8 @@ CameraParser::CameraParser(MediaControl* mc, PlatformData::StaticCfg* cfg)
           mCurrentDataField(FIELD_INVALID),
           mSensorNum(0),
           mCurrentSensor(0),
+          mAcpiDiscover(false),
+          mCapN(-1),
           mCaptureIdLinkIndex(0),
           mCaptureIdIndex(0),
           pCurrentCam(nullptr),
@@ -155,6 +157,8 @@ string CameraParser::replaceStringInXml(CameraParser* profiles, const char* valu
         valueTmp.replace(found, sizeof("$I2CBUS"), profiles->mI2CBus);
     } else if ((found = valueTmp.find("$CSI_PORT")) != string::npos) {
         valueTmp.replace(found, sizeof("$CSI_PORT"), profiles->mCsiPort);
+    } else if ((found = valueTmp.find("$CAP_N")) != string::npos && profiles->mCapN >= 0) {
+        valueTmp.replace(found, sizeof("$CAP_N") - 1, std::to_string(profiles->mCapN));
     } else if ((found = valueTmp.find("$CAPTURE_ID")) != string::npos) {
         if (strcmp(name, "link") == 0 && profiles->mCaptureIdLinkIndex < IPU_ISYS_CAPTURE_ID_MAX) {
             int captureId = std::stoi(profiles->mCsiPort) * 8 + profiles->mCaptureIdLinkIndex;
@@ -215,6 +219,20 @@ void CameraParser::getCsiPortAndI2CBus(CameraParser* profiles) {
     return;
 }
 
+void CameraParser::discoverCsiPortByAcpi(CameraParser* profiles, const string& acpiName,
+                                         const string& acpiEntity) {
+    int linkIdx = 0;
+    int port = profiles->mMC ? profiles->mMC->getCsiPortByAcpiName(acpiName, acpiEntity, &linkIdx)
+                             : -1;
+    if (port < 0 || linkIdx >= IPU_ISYS_CAPTURE_ID_MAX) return;
+
+    profiles->mCsiPort = std::to_string(port);
+    profiles->mCapN = port * IPU_ISYS_CAPTURE_ID_MAX + linkIdx;
+    LOGI("%s: %s: %s %s -> CSI2 %d, Capture %d", __func__,
+         profiles->pCurrentCam->sensorName.c_str(), acpiName.c_str(), acpiEntity.c_str(), port,
+         profiles->mCapN);
+}
+
 /**
  * This function will check which field that the parser parses to.
  *
@@ -255,6 +273,8 @@ void CameraParser::checkField(CameraParser* profiles, const char* name, const ch
         LOG1("@%s, mCurrentSensor %d", __func__, profiles->mCurrentSensor);
         if (profiles->mCurrentSensor >= 0 && profiles->mCurrentSensor < MAX_CAMERA_NUMBER) {
             profiles->pCurrentCam = new PlatformData::StaticCfg::CameraInfo;
+            profiles->mAcpiDiscover = false;
+            profiles->mCapN = -1;
 
             int idx = 0;
             string sensorEntityName;
@@ -279,11 +299,15 @@ void CameraParser::checkField(CameraParser* profiles, const char* name, const ch
                 } else if (strcmp(key, "vcGroupId") == 0) {
                     profiles->pCurrentCam->mVCGroupId = strtoul(val, nullptr, 10);
                     // VIRTUAL_CHANNEL_E
+                } else if (strcmp(key, "acpiDiscover") == 0) {
+                    profiles->mAcpiDiscover = strcmp(val, "true") == 0;
                 }
                 idx += 2;
             }
 
-            getCsiPortAndI2CBus(profiles);
+            if (!profiles->mAcpiDiscover) {
+                getCsiPortAndI2CBus(profiles);
+            }
             profiles->mMetadata.clear();
             profiles->mCurrentDataField = FIELD_SENSOR;
 
@@ -1591,11 +1615,43 @@ void CameraParser::parseVideoElement(CameraParser* profiles, const char* name,
     McVideoNode videoNode;
     MediaCtlConf& mc = profiles->pCurrentCam->mMediaCtlConfs.back();
 
-    videoNode.name = strcmp(atts[0], "acpiName") == 0 && profiles->mMC
-                         ? profiles->mMC->acpiName2EntityName(atts[1])
-                         : replaceStringInXml(profiles, atts[1], name);
+    string nodeName, acpiName, acpiEntity, nodeType;
+    for (int idx = 0; atts[idx]; idx += 2) {
+        if (strcmp(atts[idx], "name") == 0) nodeName = atts[idx + 1];
+        else if (strcmp(atts[idx], "acpiName") == 0) acpiName = atts[idx + 1];
+        else if (strcmp(atts[idx], "acpiEntity") == 0) acpiEntity = atts[idx + 1];
+        else if (strcmp(atts[idx], "videoNodeType") == 0) nodeType = atts[idx + 1];
+    }
+    videoNode.videoNodeType = GetNodeType(nodeType.c_str());
+
+    if (!acpiName.empty()) {
+        if (profiles->mAcpiDiscover && profiles->mCapN < 0) {
+            discoverCsiPortByAcpi(profiles, acpiName, acpiEntity);
+            // Resolve the $CAP_N/$CSI_PORT nodes kept raw until now, drop unknown ones.
+            auto& nodes = mc.videoNodes;
+            for (auto& node : nodes) {
+                node.name = replaceStringInXml(profiles, node.name.c_str(), name);
+            }
+            nodes.erase(std::remove_if(nodes.begin(), nodes.end(),
+                                       [profiles](const McVideoNode& node) {
+                                           return profiles->mMC &&
+                                                  profiles->mMC->getEntityIdByName(
+                                                      node.name.c_str()) < 0;
+                                       }),
+                        nodes.end());
+        }
+        videoNode.name =
+            profiles->mMC ? profiles->mMC->acpiName2EntityName(acpiName, acpiEntity) : acpiName;
+    } else if (profiles->mAcpiDiscover && profiles->mCapN < 0) {
+        // The pixel-array node that drives discovery comes later in this MediaCtlConfig.
+        videoNode.name = nodeName;
+        mc.videoNodes.push_back(videoNode);
+        return;
+    } else {
+        videoNode.name = replaceStringInXml(profiles, nodeName.c_str(), name);
+    }
+
     if (profiles->mMC && profiles->mMC->getEntityIdByName(videoNode.name.c_str()) < 0) return;
-    videoNode.videoNodeType = GetNodeType(atts[3]);
     LOG2("@%s, name:%s, videoNodeType:%d", __func__, videoNode.name.c_str(),
          videoNode.videoNodeType);
 
@@ -2303,9 +2359,9 @@ void CameraParser::endParseElement(void* userData, const char* name) {
 
             profiles->mNvmDeviceInfo.clear();
 
-            bool isCameraAvailable = true;
+            bool isCameraAvailable = !(profiles->mAcpiDiscover && profiles->mCapN < 0);
             // Check if the camera is available
-            if (!profiles->pCurrentCam->mSupportModuleNames.empty()) {
+            if (isCameraAvailable && !profiles->pCurrentCam->mSupportModuleNames.empty()) {
                 isCameraAvailable = false;
                 for (size_t i = 0; i < profiles->pCurrentCam->mSupportModuleNames.size(); i++) {
                     if ((strcmp(pCurrentCam->mSupportModuleNames[i].c_str(),
