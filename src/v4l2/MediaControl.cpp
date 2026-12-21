@@ -189,14 +189,86 @@ int MediaControl::getEntityIdByName(const char* name) {
     return entity->info.id;
 }
 
-std::string MediaControl::acpiName2EntityName(const std::string& acpiName) {
+std::string MediaControl::acpiName2EntityName(const std::string& acpiName,
+                                              const std::string& entityPrefix) {
     for (auto& entity : mEntities) {
-        if (strcmp(entity.acpiname, acpiName.c_str()) == 0) {
+        if (strcmp(entity.acpiname, acpiName.c_str()) == 0 &&
+            strncmp(entity.info.name, entityPrefix.c_str(), entityPrefix.size()) == 0) {
             return std::string(entity.info.name);
         }
     }
 
     return "";
+}
+
+// Empty if the entity has no subdev node or no streams API routing.
+static std::vector<v4l2_subdev_route> getRoutes(const MediaEntity* entity) {
+    std::string devName;
+    CameraUtils::getSubDeviceName(entity->info.name, devName);
+
+    std::vector<v4l2_subdev_route> routes(64);
+    uint32_t num = routes.size();
+    V4L2Subdevice subDev(devName);
+    if (devName.find("/dev/") == std::string::npos || subDev.Open(O_RDWR) != 0 ||
+        subDev.GetRouting(routes.data(), &num) != 0) {
+        num = 0;
+    }
+    routes.resize(num);
+    return routes;
+}
+
+// Follows 'stream' out of 'pad' (any pad if < 0) through active routes to the IPU CSI2 receiver.
+static int findDownstreamCsiPort(const MediaEntity* entity, int pad, uint32_t stream,
+                                 int* linkIdx) {
+    static const char* csiTag = " CSI2 ";
+
+    for (unsigned int i = 0U; i < entity->numLinks; ++i) {
+        const MediaLink& link = entity->links[i];
+        if (link.source->entity != entity) continue;
+        if (pad >= 0 && link.source->index != static_cast<uint32_t>(pad)) continue;
+
+        const MediaEntity* sink = link.sink->entity;
+        const std::vector<v4l2_subdev_route> routes = getRoutes(sink);
+        const char* tag = strstr(sink->info.name, csiTag);
+        if (tag != nullptr && strncmp(sink->info.name, "Intel ", 6) == 0) {
+            // CSI2 pad 0 is the sink, so source pad N feeds capture N - 1.
+            *linkIdx = static_cast<int>(stream);
+            for (const auto& r : routes) {
+                if ((r.flags & V4L2_SUBDEV_ROUTE_FL_ACTIVE) && r.sink_pad == link.sink->index &&
+                    r.sink_stream == stream) {
+                    *linkIdx = static_cast<int>(r.source_pad) - 1;
+                }
+            }
+            return atoi(tag + strlen(csiTag));
+        }
+
+        if (routes.empty()) {
+            int port = findDownstreamCsiPort(sink, -1, stream, linkIdx);
+            if (port >= 0) return port;
+            continue;
+        }
+
+        for (const auto& r : routes) {
+            if ((r.flags & V4L2_SUBDEV_ROUTE_FL_ACTIVE) && r.sink_pad == link.sink->index &&
+                r.sink_stream == stream) {
+                return findDownstreamCsiPort(sink, static_cast<int>(r.source_pad), r.source_stream,
+                                             linkIdx);
+            }
+        }
+    }
+
+    return -1;
+}
+
+int MediaControl::getCsiPortByAcpiName(const std::string& acpiName, const std::string& entityPrefix,
+                                       int* linkIdx) {
+    MediaEntity* sensor =
+        acpiName.empty() ? nullptr
+                         : getEntityByName(acpiName2EntityName(acpiName, entityPrefix).c_str());
+    if (sensor == nullptr) return -1;
+
+    *linkIdx = 0;
+    return findDownstreamCsiPort(sensor, -1, 0U, linkIdx);
 }
 
 int MediaControl::resetAllLinks() {

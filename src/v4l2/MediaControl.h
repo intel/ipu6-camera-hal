@@ -251,7 +251,15 @@ class MediaControl {
      */
     int getEntityIdByName(const char* name);
 
-    std::string acpiName2EntityName(const std::string& acpiName);
+    // One ACPI device may expose several entities (e.g. D4XX depth/rgb/ir/imu); entityPrefix
+    // selects the one whose name starts with it.
+    std::string acpiName2EntityName(const std::string& acpiName,
+                                    const std::string& entityPrefix = "");
+
+    // Returns the CSI2 port downstream of acpiName (-1 if none); linkIdx is the CSI2 source pad
+    // index the sensor stream is routed to.
+    int getCsiPortByAcpiName(const std::string& acpiName, const std::string& entityPrefix,
+                             int* linkIdx);
 
     /**
      * \brief Get VCM I2C bus address
