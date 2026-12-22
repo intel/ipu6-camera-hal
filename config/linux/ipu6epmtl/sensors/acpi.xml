@@ -361,15 +361,45 @@
       <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
       <videonode acpiName="\_SB_.PC00.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
     </MediaCtlConfig>
+    <MediaCtlConfig id="5" mediaCfg="1" ConfigMode="AUTO" outputWidth="4208" outputHeight="3120" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="6" mediaCfg="1" ConfigMode="AUTO" outputWidth="2104" outputHeight="1560" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="7" mediaCfg="1" ConfigMode="AUTO" outputWidth="1920" outputHeight="1200" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="8" mediaCfg="1" ConfigMode="AUTO" outputWidth="1364" outputHeight="768" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="9" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
     <StaticMetadata>
       <supportedStreamConfig value="V4L2_PIX_FMT_UYVY,1920x1536,0,0,
                                     V4L2_PIX_FMT_UYVY,1920x1440,0,1,
                                     V4L2_PIX_FMT_UYVY,1920x1080,0,2,
                                     V4L2_PIX_FMT_UYVY,1280x960,0,3,
-                                    V4L2_PIX_FMT_UYVY,1280x720,0,4"/>
+                                    V4L2_PIX_FMT_UYVY,1280x720,0,4,
+                                    V4L2_PIX_FMT_SGRBG10,4208x3120,0,5,
+                                    V4L2_PIX_FMT_SGRBG10,2104x1560,0,6,
+                                    V4L2_PIX_FMT_SGRBG10,1920x1200,0,7,
+                                    V4L2_PIX_FMT_SGRBG10,1364x768,0,8,
+                                    V4L2_PIX_FMT_SGRBG10,1280x960,0,9"/>
     </StaticMetadata>
-    <supportedISysSizes value="1280x720,1280x960,1920x1080,1920x1440,1920x1536"/>
-    <supportedISysFormat value="V4L2_PIX_FMT_UYVY"/>
+    <supportedISysSizes value="1280x720,1280x960,1364x768,1920x1080,1920x1200,1920x1440,1920x1536,2104x1560,4208x3120"/>
+    <supportedISysFormat value="V4L2_PIX_FMT_UYVY,V4L2_PIX_FMT_SGRBG10"/>
     <enableAIQ value="false"/>
     <resetLinkRoute value="false"/>
   </Sensor>
@@ -400,15 +430,45 @@
       <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
       <videonode acpiName="\_SB_.PC00.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
     </MediaCtlConfig>
+    <MediaCtlConfig id="5" mediaCfg="1" ConfigMode="AUTO" outputWidth="4208" outputHeight="3120" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="6" mediaCfg="1" ConfigMode="AUTO" outputWidth="2104" outputHeight="1560" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="7" mediaCfg="1" ConfigMode="AUTO" outputWidth="1920" outputHeight="1200" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="8" mediaCfg="1" ConfigMode="AUTO" outputWidth="1364" outputHeight="768" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
+    <MediaCtlConfig id="9" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
+      <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+      <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+      <videonode acpiName="\_SB_.PC00.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
+    </MediaCtlConfig>
     <StaticMetadata>
       <supportedStreamConfig value="V4L2_PIX_FMT_UYVY,1920x1536,0,0,
                                     V4L2_PIX_FMT_UYVY,1920x1440,0,1,
                                     V4L2_PIX_FMT_UYVY,1920x1080,0,2,
                                     V4L2_PIX_FMT_UYVY,1280x960,0,3,
-                                    V4L2_PIX_FMT_UYVY,1280x720,0,4"/>
+                                    V4L2_PIX_FMT_UYVY,1280x720,0,4,
+                                    V4L2_PIX_FMT_SGRBG10,4208x3120,0,5,
+                                    V4L2_PIX_FMT_SGRBG10,2104x1560,0,6,
+                                    V4L2_PIX_FMT_SGRBG10,1920x1200,0,7,
+                                    V4L2_PIX_FMT_SGRBG10,1364x768,0,8,
+                                    V4L2_PIX_FMT_SGRBG10,1280x960,0,9"/>
     </StaticMetadata>
-    <supportedISysSizes value="1280x720,1280x960,1920x1080,1920x1440,1920x1536"/>
-    <supportedISysFormat value="V4L2_PIX_FMT_UYVY"/>
+    <supportedISysSizes value="1280x720,1280x960,1364x768,1920x1080,1920x1200,1920x1440,1920x1536,2104x1560,4208x3120"/>
+    <supportedISysFormat value="V4L2_PIX_FMT_UYVY,V4L2_PIX_FMT_SGRBG10"/>
     <enableAIQ value="false"/>
     <resetLinkRoute value="false"/>
   </Sensor>
