@@ -105,6 +105,9 @@ class CameraParser : public ParserBase {
     int mCurrentSensor;
     std::string mI2CBus;
     std::string mCsiPort;
+    // acpiDiscover: $CSI_PORT/$CAP_N come from the pixel-array videonode acpiName.
+    bool mAcpiDiscover;
+    int mCapN;
 
     /**
      * mCaptureId is used to store Intel IPU6 ISYS Capture Id for each sensor.
@@ -154,6 +157,8 @@ class CameraParser : public ParserBase {
                                                  int mediaCfgId);
     void getSensorDataFromXmlFile(void);
     void getCsiPortAndI2CBus(CameraParser* profiles);
+    void discoverCsiPortByAcpi(CameraParser* profiles, const std::string& acpiName,
+                               const std::string& acpiEntity);
     void checkField(CameraParser* profiles, const char* name, const char** atts);
 
     void handleSensor(CameraParser* profiles, const char* name, const char** atts);

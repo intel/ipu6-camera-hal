@@ -179,10 +179,10 @@
         <vcAggregator value="max9x a,1"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-1" description="ar0234 sensor on DES0 Link A" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-1" description="ar0234 sensor on DES0 Link A" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 0" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 0" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES0.CH00.SER0.CAM0" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,0"/>
@@ -242,10 +242,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-2" description="ar0234 sensor on DES0 Link B" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-2" description="ar0234 sensor on DES0 Link B" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 1" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 0" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES0.CH01.SER1.CAM1" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,1"/>
@@ -305,10 +305,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-3" description="ar0234 sensor on DES0 Link C" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-3" description="ar0234 sensor on DES0 Link C" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 2" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 0" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES0.CH02.SER2.CAM2" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,2"/>
@@ -368,10 +368,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-4" description="ar0234 sensor on DES0 Link D" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-4" description="ar0234 sensor on DES0 Link D" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 3" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 0" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES0.CH03.SER3.CAM3" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,3"/>
@@ -431,10 +431,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-5" description="ar0234 sensor on DES1 Link A" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-5" description="ar0234 sensor on DES1 Link A" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 32" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 4" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES1.CH00.SER0.CAM4" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,0"/>
@@ -494,10 +494,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-6" description="ar0234 sensor on DES1 Link B" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-6" description="ar0234 sensor on DES1 Link B" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 33" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 4" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES1.CH01.SER1.CAM5" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,1"/>
@@ -557,10 +557,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-7" description="ar0234 sensor on DES1 Link C" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-7" description="ar0234 sensor on DES1 Link C" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 34" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 4" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES1.CH02.SER2.CAM6" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,2"/>
@@ -620,10 +620,10 @@
         <forceFlushIpuBuffer value="true"/>
     </Sensor>
 
-    <Sensor name="ar0234_acpi-8" description="ar0234 sensor on DES1 Link D" virtualChannel="true" vcGroupId="0">
+    <Sensor name="ar0234_acpi-8" description="ar0234 sensor on DES1 Link D" acpiDiscover="true" virtualChannel="true" vcGroupId="0">
         <MediaCtlConfig id="0" mediaCfg="1" ConfigMode="AUTO" outputWidth="1280" outputHeight="960" format="V4L2_PIX_FMT_SGRBG10">
-            <videonode name="Intel IPU6 ISYS Capture 35" videoNodeType="VIDEO_GENERIC"/>
-            <videonode name="Intel IPU6 CSI2 4" videoNodeType="VIDEO_ISYS_RECEIVER"/>
+            <videonode name="Intel IPU6 ISYS Capture $CAP_N" videoNodeType="VIDEO_GENERIC"/>
+            <videonode name="Intel IPU6 CSI2 $CSI_PORT" videoNodeType="VIDEO_ISYS_RECEIVER"/>
             <videonode acpiName="\_SB_.PC00.DES1.CH03.SER3.CAM7" videoNodeType="VIDEO_PIXEL_ARRAY"/>
         </MediaCtlConfig>
         <vcAggregator value="maxim-serdes,3"/>
