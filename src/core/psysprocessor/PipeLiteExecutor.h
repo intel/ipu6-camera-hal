@@ -18,6 +18,7 @@
 
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>  // For std::pair, std::make_pair
 #include <vector>
@@ -78,7 +79,8 @@ class PipeLiteExecutor : public BufferQueue, public ISchedulerNode {
                             ConfigMode configMode, bool checkStreamId) const;
 
     bool isInputEdge() { return mIsInputEdge; }
-    bool isOutputEdge() { return mIsOutputEdge; }
+    bool isOutputEdge() const { return !mOutputEdgePorts.empty(); }
+    bool isOutputEdgePort(Port port) const { return mOutputEdgePorts.count(port) != 0; }
 
     // ISchedulerNode
     virtual bool process(int64_t triggerId) { return processNewFrame() == OK; }
@@ -101,6 +103,7 @@ class PipeLiteExecutor : public BufferQueue, public ISchedulerNode {
         bool enabled;
         bool hasConnection;  // has related sink or source
                              // expection: sis output, sink = source
+        bool isEdgePort;     // true if this terminal connects to an external graph edge
         Port assignedPort;   // INVALID_PORT for terminal without connection
         int usrStreamId;
     };
@@ -181,7 +184,7 @@ class PipeLiteExecutor : public BufferQueue, public ISchedulerNode {
     std::vector<int> mOpModes;
     std::shared_ptr<IGraphConfig> mGraphConfig;
     bool mIsInputEdge;
-    bool mIsOutputEdge;
+    std::set<Port> mOutputEdgePorts;
     ExecutorNotifyPolicy mNotifyPolicy;
 
     std::vector<ExecutorUnit> mPGExecutors;
