@@ -370,8 +370,8 @@ int PSysDAG::bindExternalPortsToExecutor() {
         executor->getFrameInfo(inputInfo, outputInfo);
         for (auto& frameInfo : mOutputFrameInfo) {
             for (auto& portInfo : outputInfo) {
-                // Check if it has been cleared (bound already).
-                if (!portInfo.second.format) {
+                // Check if it has been cleared (bound already), or is not an edge output port.
+                if (!portInfo.second.format || !executor->isOutputEdgePort(portInfo.first)) {
                     continue;
                 }
                 if (executor->isSameStreamConfig(portInfo.second, frameInfo.second, mConfigMode,

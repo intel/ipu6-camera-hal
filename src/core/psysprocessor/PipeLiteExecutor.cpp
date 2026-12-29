@@ -56,7 +56,6 @@ PipeLiteExecutor::PipeLiteExecutor(int cameraId, const ExecutorPolicy& policy,
           mOpModes(policy.opModeList),
           mGraphConfig(gc),
           mIsInputEdge(false),
-          mIsOutputEdge(false),
           mNotifyPolicy(POLICY_FRAME_FIRST),
           mAdaptor(nullptr),
           mPolicyManager(nullptr),
@@ -148,7 +147,10 @@ int PipeLiteExecutor::analyzeConnections(const vector<IGraphType::PipelineConnec
         if (connection.connectionConfig.mSourceStage == lastStageId && connection.hasEdgePort &&
             connection.connectionConfig.mSourceTerminal !=
                 connection.connectionConfig.mSinkTerminal) {
-            mIsOutputEdge = true;
+            auto it = mTerminalsDesc.find(connection.connectionConfig.mSourceTerminal);
+            if (it != mTerminalsDesc.end()) {
+                it->second.isEdgePort = true;
+            }
         }
     }
 
@@ -177,6 +179,7 @@ int PipeLiteExecutor::storeTerminalInfo(const IGraphType::PipelineConnection& co
     desc.frameDesc = info;
     desc.enabled = true;
     desc.hasConnection = true;
+    desc.isEdgePort = false;
     desc.assignedPort = INVALID_PORT;
     desc.usrStreamId = connection.stream ? connection.stream->streamId() : -1;
 
@@ -282,6 +285,7 @@ int PipeLiteExecutor::configurePGs(const vector<IGraphType::PrivPortFormat>& tnr
  * Input ports may be overwritten with output ports of producer in setInputTerminals()
  */
 int PipeLiteExecutor::assignDefaultPortsForTerminals() {
+    mOutputEdgePorts.clear();
     Port portTable[] = {MAIN_PORT, SECOND_PORT, THIRD_PORT, FORTH_PORT, INVALID_PORT};
     for (auto& unit : mPGExecutors) {
         int outPortIndex = 0;
@@ -291,6 +295,9 @@ int PipeLiteExecutor::assignDefaultPortsForTerminals() {
                 CheckAndLogError(portTable[outPortIndex] == INVALID_PORT, BAD_VALUE,
                                  "Port unavailable for output term %d:%d", unit.pgId, terminal);
                 termDesc.assignedPort = portTable[outPortIndex];
+                if (termDesc.isEdgePort) {
+                    mOutputEdgePorts.insert(termDesc.assignedPort);
+                }
                 outPortIndex++;
             }
         }
@@ -857,9 +864,8 @@ int PipeLiteExecutor::notifyFrameDone(const v4l2_buffer_t& inV4l2Buf,
 
         outBuf->updateV4l2Buffer(inV4l2Buf);
 
-        // If it's output edge, the buffer should be returned to PSysDag,
-        // otherwise they should be returned to its consumer.
-        if (mIsOutputEdge) {
+        // One executor can feed both a graph sink and another executor.
+        if (isOutputEdgePort(port)) {
             mPSysDag->onFrameDone(port, outBuf);
         } else {
             for (auto& it : mBufferConsumerList) {
@@ -1155,7 +1161,7 @@ void PipeLiteExecutor::dumpPGs() const {
     if (mIsInputEdge) {
         LOG3("This is input edge");
     }
-    if (mIsOutputEdge) {
+    if (isOutputEdge()) {
         LOG3("This is output edge");
     }
     for (auto const& unit : mPGExecutors) {
